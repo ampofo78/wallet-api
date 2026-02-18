@@ -62,7 +62,7 @@ app.post("/api/transactions", async (req, res) => {
     const savedtransactions =
       await sql`INSERT INTO transactions(user_id,title,amount,category) VALUES(${user_id},${title},${amount},${category}) RETURNING *`;
     if (savedtransactions) {
-      res.status(200).json({ message: savedtransactions });
+      res.status(200).json(savedtransactions);
     }
   } catch (error) {
     console.log("Error creating the transaction");
@@ -76,7 +76,7 @@ app.get("/api/getTransaction/:userId", async (req, res) => {
     const transaction =
       await sql`SELECT *  FROM  transactions WHERE user_id = ${userId} ORDER BY created_at DESC `;
     if (transaction !== null) {
-      return res.status(200).json({ message: transaction[0] });
+      return res.status(200).json(transaction);
     }
   } catch (error) {
     console.log("Failed to Fetch Data", error);
@@ -92,7 +92,7 @@ app.delete("/api/deleteTransaction/:id", async (req, res) => {
     const deletedTrans =
       await sql`DELETE FROM transactions WHERE id = ${id} RETURNING *`;
     if (deletedTrans) {
-      res.status(200).json({ message: deletedTrans });
+      res.status(200).json(deletedTrans);
     }
   } catch (error) {
     console.log("Failed to Delete Data", error);
