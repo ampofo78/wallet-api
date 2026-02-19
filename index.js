@@ -1,9 +1,13 @@
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
+import job from "./config/cron.js";
 import { sql } from "./config/db.js";
 import rateLimiter from "./middleware/rateLimiter.js";
 const app = express();
+
+if (process.env.NODE_ENV === "production") job.start();
+
 dotenv.config();
 app.use(
   cors({
@@ -29,6 +33,10 @@ const initDatabase = async () => {
     process.exit(1);
   }
 };
+
+app.get("/api/health", (req, res) => {
+  return res.status(200).json({ status: "ok" });
+});
 
 app.get("/api/transactions/summary/:userId", async (req, res) => {
   try {
