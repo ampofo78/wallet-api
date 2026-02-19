@@ -31,21 +31,25 @@ const initDatabase = async () => {
 };
 
 app.get("/api/transactions/summary/:userId", async (req, res) => {
-  const { userId } = req.params;
-  const expense = "expense";
-  const income = "income";
-  if (userId) {
-    const balanceResult =
-      await sql`SELECT COALESCE(SUM(amount),0) as balance FROM transaction WHERE user_id = ${userId}`;
-    const incomeResult =
-      await sql`SELECT COALESCE(SUM(amount),0) as income FROM transaction WHERE user_id = ${userId} AND category=${income}`;
-    const expenseResult =
-      await sql`SELECT COALESCE(SUM(amount),0) as expense FROM transaction WHERE user_id = ${userId} AND category=${expense}`;
-    res.status(200).json({
-      balance: balanceResult[0].balance,
-      income: incomeResult[0].income,
-      expense: expenseResult[0].expense,
-    });
+  try {
+    const { userId } = req.params;
+    const expense = "expense";
+    const income = "income";
+    if (userId) {
+      const balanceResult =
+        await sql`SELECT COALESCE(SUM(amount),0) as balance FROM transactions WHERE user_id = ${userId}`;
+      const incomeResult =
+        await sql`SELECT COALESCE(SUM(amount),0) as income FROM transactions WHERE user_id = ${userId} AND amount > 0`;
+      const expenseResult =
+        await sql`SELECT COALESCE(SUM(amount),0) as expense FROM transactions WHERE user_id = ${userId} AND amount < 0`;
+      res.status(200).json({
+        balance: balanceResult[0].balance,
+        income: incomeResult[0].income,
+        expense: expenseResult[0].expense,
+      });
+    }
+  } catch (error) {
+    console.log("Summary Error", error);
   }
 });
 app.post("/api/transactions", async (req, res) => {
@@ -70,7 +74,7 @@ app.post("/api/transactions", async (req, res) => {
   }
 });
 
-app.get("/api/getTransaction/:userId", async (req, res) => {
+app.get("/api/transactions/:userId", async (req, res) => {
   const { userId } = req.params;
   try {
     const transaction =
@@ -83,7 +87,7 @@ app.get("/api/getTransaction/:userId", async (req, res) => {
   }
 });
 
-app.delete("/api/deleteTransaction/:id", async (req, res) => {
+app.delete("/api/transactions/:id", async (req, res) => {
   const { id } = req.params;
   try {
     if (isNaN(parseInt(id))) {
